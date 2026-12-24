@@ -183,6 +183,7 @@ package-lock.json
 
 # Playwright browser cache
 ms-playwright/
+.openfilm-cli/
 .sau-cache/
 .sunbird-web-license.json
 logs/

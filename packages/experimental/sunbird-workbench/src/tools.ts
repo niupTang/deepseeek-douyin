@@ -403,22 +403,55 @@ export function createSunbirdTools(
       },
     }),
 
-    // 8. OpenFilm Studio & production handoff bridge (I -> J -> K)
+    // 8. OpenFilm Studio & talking-head editing pipeline (I -> J -> K)
     defineTool({
       name: 'sunbird_openfilm',
-      description: 'Bridge a Sunbird creation project into local OpenFilm Studio: export handoff bundle, list recent projects, initialize/bind an OpenFilm directory, launch Studio, render & sync final MP4, or inspect synced deliveries.',
+      description: 'Run the talking-head video editing pipeline and OpenFilm Studio bridge (I -> J -> K): one-click rough cut (denoise + -14 LUFS + silence cut + Whisper subtitles + Vibe-Motion overlays -> film.html), visual/loudness QA (inspect_edit), standalone transcription (transcribe_video), handoff export, Studio launch, render & sync MP4, and delivery history.',
       parameters: {
         action: {
           type: 'string',
-          enum: ['export_handoff', 'list_recent', 'init_project', 'open_project', 'render_and_sync', 'get_deliveries'] as const,
+          enum: [
+            'rough_cut',
+            'inspect_edit',
+            'transcribe_video',
+            'export_handoff',
+            'list_recent',
+            'init_project',
+            'open_project',
+            'render_and_sync',
+            'get_deliveries',
+          ] as const,
           required: true,
-          description: 'OpenFilm workflow action.',
+          description: 'OpenFilm editing or delivery action.',
         },
         project_id: { type: 'string', description: 'Creation project id.' },
+        source_video: { type: 'string', description: 'Raw talking-head recording path (required for rough_cut and transcribe_video).' },
+        title: { type: 'string', description: 'Optional film title (for rough_cut).' },
+        denoise: { type: 'boolean', description: 'Apply HPF + declick + RNNoise/FFT denoise + loudnorm (default true, for rough_cut).' },
+        target_lufs: { type: 'number', description: 'Target loudness in LUFS (default -14, for rough_cut).' },
+        remove_silence: { type: 'boolean', description: 'Auto-cut dead air with non-destructive #t=in,out trims (default true, for rough_cut).' },
+        silence_db: { type: 'number', description: 'Silence threshold in dB (default -32, for rough_cut).' },
+        min_silence_sec: { type: 'number', description: 'Min silence gap duration in seconds to trim (default 0.45, for rough_cut).' },
+        pad_sec: { type: 'number', description: 'Padding in seconds kept around speech edges (default 0.10, for rough_cut).' },
+        transcribe: { type: 'boolean', description: 'Run local faster-whisper transcription for VTT/SRT subtitles (default true, for rough_cut).' },
+        whisper_model: { type: 'string', description: 'Optional Whisper model size override (e.g. base, small).' },
+        jump_cut_zoom: { type: 'boolean', description: 'Alternate subtle 1.07x framing on jump cuts to boost retention (default true, for rough_cut).' },
+        burn_captions_track: { type: 'boolean', description: 'Add an editable pages/captions.html subtitle overlay track to film.html (default true, for rough_cut).' },
+        motion_overlays: {
+          type: 'array',
+          items: OBJECT_ITEM,
+          description: 'Optional Vibe-Motion assets to export and overlay on Track 1: [{ asset_id, at, duration, left, top, width, height }].',
+        },
+        render: { type: 'boolean', description: 'Immediately run openfilm render and sync MP4 after rough_cut (requires project_id).' },
+        target: { type: 'string', description: 'Optional timestamp (e.g. 4.5) or range (0-10) for inspect_edit.' },
+        full: { type: 'boolean', description: 'Inspect every rendered frame for flash/freeze/black defects (for inspect_edit).' },
+        loudness: { type: 'number', description: 'Check mix loudness against target LUFS, e.g. -14 (for inspect_edit).' },
+        output_srt: { type: 'string', description: 'Optional SRT output path (for transcribe_video).' },
+        output_vtt: { type: 'string', description: 'Optional WebVTT output path (for transcribe_video).' },
         output_dir: { type: 'string', description: 'Optional handoff output directory (for export_handoff).' },
         limit: { type: 'integer', description: 'Max recent OpenFilm projects to list (for list_recent).' },
         film_dir: { type: 'string', description: 'Local OpenFilm project directory path.' },
-        open_studio: { type: 'boolean', description: 'Launch OpenFilm Studio right after init_project.' },
+        open_studio: { type: 'boolean', description: 'Launch OpenFilm Studio right after init_project or rough_cut.' },
         open_browser: { type: 'boolean', description: 'Open browser window when launching Studio (for open_project).' },
         video_path: { type: 'string', description: 'Output or existing MP4 file path (for render_and_sync).' },
         version_id: { type: 'string', description: 'Optional delivery version id (for render_and_sync).' },
@@ -432,6 +465,41 @@ export function createSunbirdTools(
       output: { schema: OUTPUT, render },
       execute: (args, exec) => {
         switch (args.action) {
+          case 'rough_cut':
+            return invoke('openfilm_rough_cut_project', {
+              source_video: requireField(args.source_video, 'source_video', args.action),
+              project_id: args.project_id,
+              film_dir: args.film_dir,
+              title: args.title,
+              denoise: args.denoise,
+              target_lufs: args.target_lufs,
+              remove_silence: args.remove_silence,
+              silence_db: args.silence_db,
+              min_silence_sec: args.min_silence_sec,
+              pad_sec: args.pad_sec,
+              transcribe: args.transcribe,
+              whisper_model: args.whisper_model,
+              jump_cut_zoom: args.jump_cut_zoom,
+              burn_captions_track: args.burn_captions_track,
+              motion_overlays: args.motion_overlays,
+              render: args.render,
+              open_studio: args.open_studio,
+            }, exec.signal)
+          case 'inspect_edit':
+            return invoke('openfilm_inspect_project', {
+              project_id: args.project_id,
+              film_dir: args.film_dir,
+              target: args.target,
+              full: args.full,
+              loudness: args.loudness,
+            }, exec.signal)
+          case 'transcribe_video':
+            return invoke('openfilm_transcribe_video', {
+              source_video: requireField(args.source_video, 'source_video', args.action),
+              output_srt: args.output_srt,
+              output_vtt: args.output_vtt,
+              whisper_model: args.whisper_model,
+            }, exec.signal)
           case 'export_handoff':
             return invoke('export_production_handoff', {
               project_id: requireField(args.project_id, 'project_id', args.action),

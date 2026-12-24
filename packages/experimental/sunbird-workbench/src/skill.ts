@@ -41,7 +41,9 @@ export const SUNBIRD_KOUBO_SKILL_CONTENT = `# 太阳鸟口播创作 Agent SOP（
      - \`full_text\` 必须是**能直接放进提词器照读的纯口播正文**（不夹杂 Markdown 标题、括号舞台指示或镜头备注）；镜头、节奏与画面建议全部写在 \`segments\` 中。
    - **保存拍剪方案**：\`sunbird_save_draft(kind="shoot_edit_plan", project_id=..., plan=...)\`，包含按机位/场景合并的拍摄清单、逐段画面与兜底方案、封面文案规范及引用自 D 的剪辑避坑检查。
    - **动画素材复用**：需要进度标尺、聚光灯、鱼眼强调、终端打字、黑胶、K 线、微信对话、粒子特效或自定义 \`window.film\` 动效时，先用 \`sunbird_motion_library(action="list")\` 检索已有资产或 8 套内置 Vibe-Motion 模板，按需 \`create\` 沉淀，再用 \`export_page\` 直接导出到 OpenFilm 工程 \`pages/\` 目录。
-   - **OpenFilm 交付**：用 \`sunbird_openfilm(action="init_project")\` 导出交接包并绑定本地 OpenFilm 工程，用 \`open_project\` 拉起 Studio，剪辑完成后用 \`render_and_sync\` 渲染 MP4 并同步回太阳鸟「剪辑成片」。
+   - **OpenFilm 一键口播粗剪与成片交付**：
+     - 拿到用户拍好的原始口播视频路径后，优先调用 \`sunbird_openfilm(action="rough_cut", source_video=..., project_id=..., motion_overlays=[...])\`：一步自动完成**无损视频拷贝 + HPF/去爆音/RNNoise或FFT降噪 + -14 LUFS 响度标准化 + 自动去气口非破坏性剪辑（\`#t=in,out\`）+ faster-whisper 字幕打轴（VTT/SRT + 可编辑 \`pages/captions.html\`）+ 跳剪微推镜 + 叠加 Vibe-Motion 动画页**，生成可在 OpenFilm Studio 直接精修的 \`film.html\`。
+     - 渲染前可先调用 \`sunbird_openfilm(action="inspect_edit", project_id=..., loudness=-14)\` 检查画面抽帧与响度，再通过 \`open_project\` 拉起 Studio 或 \`render_and_sync\` 渲染 MP4 并同步回太阳鸟「剪辑成片」。
 
 5. **人工确认才写回经验库 + 发布安全闸门（K → L → D）**
    - 发布后先用 \`sunbird_feedback_loop(action="bind_published")\` 如实记录发布状态（\`published\` / \`published_no_metrics\` / \`unpublished\`，绝不伪造播放数据），再用 \`record_feedback\` 写下三行复盘（下次保留 / 下次改掉 / 下一条只试一件事）。
@@ -67,7 +69,7 @@ export const SUNBIRD_KOUBO_SKILL_CONTENT = `# 太阳鸟口播创作 Agent SOP（
 | 案例与证据绑定 (G) | \`sunbird_add_evidence\` | 标注 \`verified\` / \`unverified\` / \`missing\` |
 | 口播稿与拍剪方案 (H/I) | \`sunbird_save_draft\` | \`kind="script"\` / \`kind="shoot_edit_plan"\` |
 | 动画素材库 (Vibe-Motion) | \`sunbird_motion_library\` | \`list\` / \`create\` / \`export_page\` |
-| OpenFilm 剪辑与成片 (J) | \`sunbird_openfilm\` | \`init_project\` / \`open_project\` / \`render_and_sync\` / \`get_deliveries\` |
+| OpenFilm 一键粗剪与成片 (J) | \`sunbird_openfilm\` | \`rough_cut\` / \`inspect_edit\` / \`transcribe_video\` / \`open_project\` / \`render_and_sync\` |
 | 复盘与经验进化 (K/L) | \`sunbird_feedback_loop\` | \`bind_published\` / \`record_feedback\` / \`propose_rules\` / \`apply_rules\` / \`review_content\` |
 
 ## 四、授权与异常处理

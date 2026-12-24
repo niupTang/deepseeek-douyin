@@ -12,6 +12,7 @@ from backend_app.modules.benchmark.analysis import (
 )
 from backend_app.modules.creator_loop import (
     context_service as creator_context_service,
+    editing_service as creator_editing_service,
     feedback_service as creator_feedback_service,
     handoff_service as creator_handoff_service,
     openfilm_service as creator_openfilm_service,
@@ -263,6 +264,66 @@ def _build_creator_loop_services(get_db_path, base_dir):
             skip_render=skip_render,
         )
 
+    def openfilm_rough_cut_project(
+        source_video,
+        project_id=None,
+        film_dir=None,
+        title="",
+        denoise=True,
+        target_lufs=-14.0,
+        remove_silence=True,
+        silence_db=-32.0,
+        min_silence_sec=0.45,
+        pad_sec=0.10,
+        transcribe=True,
+        whisper_model=None,
+        jump_cut_zoom=True,
+        burn_captions_track=True,
+        motion_overlays=None,
+        render=False,
+        open_studio=False,
+    ):
+        return creator_editing_service.rough_cut_to_openfilm(
+            _db(),
+            base_dir=_base(),
+            source_video=source_video,
+            project_id=project_id,
+            film_dir=film_dir,
+            title=title,
+            denoise=denoise,
+            target_lufs=target_lufs,
+            remove_silence=remove_silence,
+            silence_db=silence_db,
+            min_silence_sec=min_silence_sec,
+            pad_sec=pad_sec,
+            transcribe=transcribe,
+            whisper_model=whisper_model,
+            jump_cut_zoom=jump_cut_zoom,
+            burn_captions_track=burn_captions_track,
+            motion_overlays=motion_overlays,
+            render=render,
+            open_studio=open_studio,
+        )
+
+    def openfilm_inspect_project(project_id=None, film_dir=None, target=None, full=False, loudness=None):
+        return creator_editing_service.inspect_openfilm_project(
+            _db(),
+            project_id=project_id,
+            film_dir=film_dir,
+            target=target,
+            full=full,
+            loudness=loudness,
+        )
+
+    def openfilm_transcribe_video(source_video, output_srt=None, output_vtt=None, whisper_model=None):
+        return creator_editing_service.transcribe_video_file(
+            source_video=source_video,
+            base_dir=_base(),
+            output_srt=output_srt,
+            output_vtt=output_vtt,
+            whisper_model=whisper_model,
+        )
+
     def motion_list_assets(category=None, query="", include_templates=True, limit=50):
         items = motion_library.list_assets(_db(), category=category, query=query, limit=limit)
         payload = {"items": items, "count": len(items)}
@@ -423,6 +484,9 @@ def _build_creator_loop_services(get_db_path, base_dir):
         "openfilm_init_project": openfilm_init_project,
         "openfilm_open_project": openfilm_open_project,
         "openfilm_render_and_sync": openfilm_render_and_sync,
+        "openfilm_rough_cut_project": openfilm_rough_cut_project,
+        "openfilm_inspect_project": openfilm_inspect_project,
+        "openfilm_transcribe_video": openfilm_transcribe_video,
         "motion_list_assets": motion_list_assets,
         "motion_create_asset": motion_create_asset,
         "motion_export_openfilm_page": motion_export_openfilm_page,

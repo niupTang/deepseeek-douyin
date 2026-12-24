@@ -189,12 +189,19 @@ class DshHostMcpAuthAndDiagnosisTest(unittest.TestCase):
         app.register_blueprint(create_mcp_blueprint(create_direct_mcp_handlers(self.db_path, self.base_dir)))
         return app
 
-    def test_tool_catalog_contains_34_tools_including_diagnosis(self):
+    def test_tool_catalog_contains_37_tools_including_diagnosis_and_editing(self):
         tools = describe_tools()
         names = {tool["name"] for tool in tools}
-        self.assertEqual(len(tools), 34)
+        self.assertEqual(len(tools), 37)
         self.assertTrue(
-            {"list_diagnosis_accounts", "get_account_diagnosis_facts", "run_account_diagnosis"}.issubset(names)
+            {
+                "list_diagnosis_accounts",
+                "get_account_diagnosis_facts",
+                "run_account_diagnosis",
+                "openfilm_rough_cut_project",
+                "openfilm_inspect_project",
+                "openfilm_transcribe_video",
+            }.issubset(names)
         )
 
     def test_host_token_allows_mcp_when_license_valid_and_returns_dual_envelope(self):

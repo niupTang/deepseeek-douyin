@@ -14,7 +14,7 @@ flowchart LR
     B[Own Videos & Materials] --> E
     C[Personal Style & Rules] --> E
     E --> D[sunbird_* 11 Tools + sunbird-koubo-agent SOP]
-    D --> F[Sunbird Douyin Backend /mcp 34 Tools]
+    D --> F[Sunbird Douyin Backend /mcp 37 Tools]
     F --> G[Account Diagnosis & Data Center]
     F --> H[Vibe-Motion 8 Templates + OpenFilm Studio]
     F --> I[Douyin & Multi-Platform Publish Center]
@@ -23,7 +23,7 @@ flowchart LR
 
 ### 抖音插件在 DeepSeek Harness 上扩展的核心能力
 
-- **高内聚口播 Agent 工具面（`@deepseek-ai/dsh-sunbird-workbench`）**：默认向模型注册 10 个口播创作与运营核心工具（开启 `enablePublishing: true` 时为 11 个），底层完整路由至太阳鸟 34 个 MCP 工具（同时支持 HTTP `/mcp` 与 stdio）。
+- **高内聚口播 Agent 工具面（`@deepseek-ai/dsh-sunbird-workbench`）**：默认向模型注册 10 个口播创作与运营核心工具（开启 `enablePublishing: true` 时为 11 个），底层完整路由至太阳鸟 37 个 MCP 工具（同时支持 HTTP `/mcp` 与 stdio）。
 - **内置 `sunbird-koubo-agent` SOP 技能**：自动注册到宿主 `ctx.skills` 目录（同时同步在 `.agents/skills/sunbird-koubo-agent/SKILL.md`），固化五条铁律：先检索再建议、单 `project_id` 贯穿全周期、先证据核验绝不编造、提词器可用口播稿与 OpenFilm 交付、经验库必须经人工确认才写回。
 - **原生复用 DeepSeek Harness 模型推理**：太阳鸟后端的结构化分析任务（账号诊断、爆款拆解、观点雷达）通过本地令牌桥接通道（`SUNBIRD_DSH_URL` / `SUNBIRD_DSH_TOKEN`）直接调用 DeepSeek Harness 当前选中的模型，无需重复配置模型密钥。
 - **太阳鸟抖音工作台 UI（`integrations/sunbird`）**：
@@ -31,7 +31,7 @@ flowchart LR
   - **账号诊断**：确定性汇总播放、2 秒跳出、5 秒完播、完整完播、均播时长与互动指标，对自有账号与对标账号生成四层结构化诊断报告并持久化入库。
   - **双源数据中心**：统一整合抖音同步作品与多平台发布记录，提供 KPI 看板、粉丝数校准、行内编辑与 CSV 导出。
   - **Vibe-Motion 动画素材库**：1:1 复刻 8 套参数化动效模板（`ruler-progress`、`light-spotlight`、`fisheye-focus`、`claude-typer`、`vinyl-player`、`candlestick-kline`、`wechat-chat`、`chladni-cosmic`）及自定义 `window.film` HTML，可一键导出至 OpenFilm 工程 `pages/` 目录。
-  - **OpenFilm Studio 剪辑联动**：导出拍剪交接包、初始化/绑定 OpenFilm 工程、拉起 Studio、执行渲染并将 MP4 成片与剪辑问题同步回太阳鸟。
+  - **内置一键口播粗剪与 OpenFilm Studio 联动**：`rough_cut` 一步完成无损视频拷贝、高通 + 去爆音 + RNNoise/FFT 降噪、`-14 LUFS` 响度标准化、非破坏性 `#t=in,out` 自动去气口、本地 `faster-whisper` 字幕打轴（VTT/SRT + 可编辑 `pages/captions.html`）、跳剪微推镜与 Vibe-Motion 动画叠层，并支持 `openfilm look` 画面/响度质检、Studio 精修与 MP4 成片同步。
   - **多平台发布中心**：支持抖音、视频号、小红书、B 站、快手、百家号多账号管理与自定义横/竖封面发布流程。
 
 ## 页面预览
@@ -74,7 +74,7 @@ pnpm run setup:super-agent
 pnpm run dev:super-agent -- --no-open
 ```
 
-`pnpm run setup:super-agent` 会自动在 `integrations/sunbird/.venv` 创建 Python 虚拟环境、安装前端依赖并下载 Playwright Chromium。
+`pnpm run setup:super-agent` 会自动在 `integrations/sunbird/.venv` 创建 Python 虚拟环境、安装前端依赖、下载 Playwright Chromium，并在 `integrations/sunbird/.openfilm-cli` 自动安装 OpenFilm CLI。
 
 `pnpm run dev:super-agent` 会在同一生命周期内拉起 DeepSeek Harness Web 服务（`http://127.0.0.1:3080`）、太阳鸟后端（`http://127.0.0.1:5409`）与太阳鸟前端（`http://127.0.0.1:5173`）。所有本地可变数据（SQLite 数据库、账号登录态与视频缓存）统一存放在 `~/.sunbird-super-agent`，不会污染代码仓库。
 
@@ -97,7 +97,7 @@ pnpm run package:desktop:mac:arm64:unsigned
 | `sunbird_add_evidence` | 绑定真实案例、本地素材、视频片段或外部事实，标注核验状态与兜底方案 |
 | `sunbird_save_draft` | 保存带版本管理的提词器口播稿（`script`）与拍剪方案（`shoot_edit_plan`） |
 | `sunbird_motion_library` | 检索、创建并导出 Vibe-Motion 动画素材到 OpenFilm `pages/` 目录 |
-| `sunbird_openfilm` | 导出交接包、查看/初始化/打开 OpenFilm Studio 工程、渲染并同步成片 |
+| `sunbird_openfilm` | 一键口播粗剪（降噪、去气口、Whisper 字幕、Vibe-Motion 动画组装 `film.html`）、`openfilm look` 质检、拉起 Studio 与渲染同步成片 |
 | `sunbird_feedback_loop` | 绑定发布数据、记录三行复盘、提交规则提案并在用户确认后写回风格库 |
 | `sunbird_publish_video` | *（默认关闭）* 经用户明确确认后，通过已配置平台账号发布视频 |
 

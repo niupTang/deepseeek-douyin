@@ -24,8 +24,11 @@ def openfilm_home():
 
 
 def find_openfilm_bin():
+    sunbird_root = Path(__file__).resolve().parents[3]
+    managed_bin_name = "openfilm.cmd" if os.name == "nt" else "openfilm"
     candidates = [
         os.environ.get("OPENFILM_BIN", "").strip(),
+        str(sunbird_root / ".openfilm-cli" / "node_modules" / ".bin" / managed_bin_name),
         str(Path.home() / ".local" / "bin" / "openfilm"),
         shutil.which("openfilm") or "",
         str(Path.home() / ".hermes" / "node" / "bin" / "openfilm"),

@@ -6,6 +6,11 @@ import { spawnSync } from 'node:child_process'
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const sunbirdRoot = resolve(repositoryRoot, 'integrations/sunbird')
 const frontendRoot = resolve(sunbirdRoot, 'sau_frontend')
+const openfilmCliRoot = resolve(sunbirdRoot, '.openfilm-cli')
+const openfilmBin = resolve(
+  openfilmCliRoot,
+  process.platform === 'win32' ? 'node_modules/.bin/openfilm.cmd' : 'node_modules/.bin/openfilm',
+)
 const venvPython = resolve(sunbirdRoot, process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python')
 
 function pythonVersion(argv: readonly string[]): readonly [number, number] | undefined {
@@ -45,4 +50,7 @@ run(['npm', 'ci'], frontendRoot)
 run([venvPython, '-m', 'playwright', 'install', 'chromium'], sunbirdRoot, {
   PLAYWRIGHT_BROWSERS_PATH: resolve(sunbirdRoot, 'ms-playwright'),
 })
-process.stdout.write('DeepSeek Super-agent runtime is ready.\n')
+if (!existsSync(openfilmBin)) {
+  run(['npm', 'install', '--no-audit', '--no-fund', '--prefix', openfilmCliRoot, 'openfilm'], sunbirdRoot)
+}
+process.stdout.write('DeepSeek Super-agent runtime (including OpenFilm CLI) is ready.\n')

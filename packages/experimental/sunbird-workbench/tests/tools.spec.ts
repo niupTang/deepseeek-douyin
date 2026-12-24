@@ -52,6 +52,15 @@ describe('createSunbirdTools', () => {
     await callTool('sunbird_save_draft', { kind: 'script', project_id: 'p1', full_text: '大家好' })
     await callTool('sunbird_save_draft', { kind: 'shoot_edit_plan', project_id: 'p1', plan: { scenes: [] } })
     await callTool('sunbird_motion_library', { action: 'export_page', asset_id: 'a1', project_id: 'p1' })
+    await callTool('sunbird_openfilm', {
+      action: 'rough_cut',
+      source_video: '/tmp/raw.mp4',
+      project_id: 'p1',
+      remove_silence: true,
+      motion_overlays: [{ asset_id: 'preset_vm_ruler_progress', at: 5 }],
+    })
+    await callTool('sunbird_openfilm', { action: 'inspect_edit', project_id: 'p1', loudness: -14 })
+    await callTool('sunbird_openfilm', { action: 'transcribe_video', source_video: '/tmp/raw.mp4', output_srt: '/tmp/out.srt' })
     await callTool('sunbird_openfilm', { action: 'init_project', project_id: 'p1', open_studio: true })
     await callTool('sunbird_feedback_loop', {
       action: 'apply_rules',
@@ -74,6 +83,17 @@ describe('createSunbirdTools', () => {
       { tool: 'save_script_version', args: { project_id: 'p1', full_text: '大家好' } },
       { tool: 'save_shoot_edit_plan', args: { project_id: 'p1', plan: { scenes: [] } } },
       { tool: 'motion_export_openfilm_page', args: { asset_id: 'a1', project_id: 'p1' } },
+      {
+        tool: 'openfilm_rough_cut_project',
+        args: {
+          source_video: '/tmp/raw.mp4',
+          project_id: 'p1',
+          remove_silence: true,
+          motion_overlays: [{ asset_id: 'preset_vm_ruler_progress', at: 5 }],
+        },
+      },
+      { tool: 'openfilm_inspect_project', args: { project_id: 'p1', loudness: -14 } },
+      { tool: 'openfilm_transcribe_video', args: { source_video: '/tmp/raw.mp4', output_srt: '/tmp/out.srt' } },
       { tool: 'openfilm_init_project', args: { project_id: 'p1', open_studio: true } },
       { tool: 'apply_rule_updates', args: { feedback_id: 'fb1', decisions: [{ proposal_id: 'pr1', decision: 'approved' }] } },
       { tool: 'publish_video', args: { platform_type: 3, file_list: ['/tmp/out.mp4'], account_list: ['douyin_1'], title: '成片测试' } },

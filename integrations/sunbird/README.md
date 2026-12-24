@@ -49,14 +49,14 @@
 
 工作台的抖音投稿仅发送到抖音，作品地理位置留空。自定义抖音封面通过编辑器的“上传封面”控件选取文件，需要横封面时会先为原图补边生成 4:3 横图再上传原始竖图；封面处理或保存失败会终止本次投稿并保留失败原因。
 
-## 34 个 MCP 工具与口播闭环
+## 37 个 MCP 工具与口播闭环
 
-后端通过 `backend_app/modules/mcp_server/` 暴露 34 个标准 MCP 工具（支持 HTTP `/mcp`、`/mcp/invoke` 与直连 SQLite 的 `scripts/mcp_stdio_server.py`），在 DeepSeek Harness 中被高内聚封装为 `sunbird_*` 系列工具：
+后端通过 `backend_app/modules/mcp_server/` 暴露 37 个标准 MCP 工具（支持 HTTP `/mcp`、`/mcp/invoke` 与直连 SQLite 的 `scripts/mcp_stdio_server.py`），在 DeepSeek Harness 中被高内聚封装为 `sunbird_*` 系列工具：
 
 - **四源检索与个人风格**：`search_creation_context`、`capture_idea`、`list_ideas`、`get_creator_profile`、`upsert_creator_rule`
 - **对标研究与账号诊断**：`collect_douyin_account`、`list_benchmark_videos`、`analyze_benchmark_video`、`run_idea_radar`、`list_diagnosis_accounts`、`get_account_diagnosis_facts`、`run_account_diagnosis`
 - **选题立项与落稿**：`create_creation_project`、`list_creation_projects`、`get_creation_project`、`add_project_evidence`、`save_script_version`、`save_shoot_edit_plan`
-- **Vibe-Motion 动画与 OpenFilm 交付**：`motion_list_assets`、`motion_create_asset`、`motion_export_openfilm_page`、`export_production_handoff`、`openfilm_list_recent`、`openfilm_init_project`、`openfilm_open_project`、`openfilm_render_and_sync`、`get_project_deliveries`
+- **Vibe-Motion 动画与一键口播剪辑 / OpenFilm 交付**：`motion_list_assets`、`motion_create_asset`、`motion_export_openfilm_page`、`openfilm_rough_cut_project`、`openfilm_inspect_project`、`openfilm_transcribe_video`、`export_production_handoff`、`openfilm_list_recent`、`openfilm_init_project`、`openfilm_open_project`、`openfilm_render_and_sync`、`get_project_deliveries`
 - **复盘与发布**：`bind_published_work`、`record_project_feedback`、`propose_rule_updates`、`apply_rule_updates`、`review_published_content`、`publish_video`（及兼容旧版 `generate_my_script`）
 
 ## 支持的发布平台
