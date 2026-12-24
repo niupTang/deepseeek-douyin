@@ -26,7 +26,6 @@ flowchart LR
 - **High-Cohesion Talking-Head Agent Tools (`@deepseek-ai/dsh-sunbird-workbench`)**: Exposes 10 core conversation tools by default (11 when `enablePublishing: true`), routing cleanly to 34 Sunbird MCP tools across HTTP `/mcp` and stdio.
 - **Bundled `sunbird-koubo-agent` SOP Skill**: Automatically registered into the host `ctx.skills` catalog (and mirrored under `.agents/skills/sunbird-koubo-agent/SKILL.md`), enforcing five creator disciplines: search-first context retrieval, single `project_id` tracking, strict evidence verification without fabrication, teleprompter-ready scripts + OpenFilm delivery, and human-approved rule evolution.
 - **Native DeepSeek Harness Inference Bridge**: Sunbird's backend delegates structured LLM tasks (account diagnosis, benchmark breakdown, idea radar) directly to the active model selected in DeepSeek Harness via a local token-authenticated bridge (`SUNBIRD_DSH_URL` / `SUNBIRD_DSH_TOKEN`), with no duplicate model configuration needed.
-- **Cloud License Enforcement with 7-Day Offline Grace**: Local host-bridge `/mcp` calls always validate cloud license status (`license_registry.status()["valid"]`), supporting automatic token renewal and 7-day offline grace with clock-rollback protection.
 - **Sunbird Douyin Workbench UI (`integrations/sunbird`)**:
   - **Benchmark Intelligence & In-Workbench Playback**: Collect Douyin benchmark accounts/videos, paginate and break down viral hooks, and stream cached original Douyin videos directly inside the workbench (`HTTP 206` Range streaming).
   - **Account Diagnosis**: Deterministic metric extraction (2s bounce, 5s retention, completion rate, avg duration, engagement) + structured own & benchmark account diagnosis persisted to history.
@@ -34,6 +33,28 @@ flowchart LR
   - **Vibe-Motion Animated Asset Library**: 8 authentic 1:1 parameterized templates (`ruler-progress`, `light-spotlight`, `fisheye-focus`, `claude-typer`, `vinyl-player`, `candlestick-kline`, `wechat-chat`, `chladni-cosmic`) + custom `window.film` HTML exportable directly to OpenFilm `pages/`.
   - **OpenFilm Studio Bridge**: Initialize/bind OpenFilm editing projects, open Studio, render MP4 deliverables, and sync versions & editing issues back to Sunbird.
   - **Multi-Platform Publish Center**: Managed multi-account publishing (Douyin, WeChat Channels, Xiaohongshu, Bilibili, Kuaishou, Baijiahao) with custom cover workflows.
+
+## Interface Preview
+
+### Benchmark Intelligence & Creator Radar
+
+<img src="integrations/sunbird/media/show/benchmark-intelligence.png" alt="Benchmark Intelligence Workbench" width="900" />
+
+### Account Traffic Diagnosis
+
+<img src="integrations/sunbird/media/show/account-diagnosis.png" alt="Account Traffic Diagnosis" width="900" />
+
+### Vibe-Motion Animated Asset Library
+
+<img src="integrations/sunbird/media/show/motion-library.png" alt="Vibe-Motion Animated Asset Library" width="900" />
+
+### Dual-Source Data Center
+
+<img src="integrations/sunbird/media/show/data-center.png" alt="Dual-Source Data Center" width="900" />
+
+### Multi-Platform Publish Center
+
+<img src="integrations/sunbird/media/show/publish-center.png" alt="Multi-Platform Publish Center" width="900" />
 
 ## Quick Start
 
@@ -55,7 +76,7 @@ pnpm run dev:super-agent -- --no-open
 
 `pnpm run setup:super-agent` prepares the Python virtual environment under `integrations/sunbird/.venv`, installs frontend dependencies, and downloads Playwright Chromium.
 
-`pnpm run dev:super-agent` starts the DeepSeek Harness Web server (`http://127.0.0.1:3080`) together with the managed Sunbird backend (`http://127.0.0.1:5409`) and Sunbird frontend (`http://127.0.0.1:5173`) in one lifecycle. Mutable runtime data (SQLite database, account sessions, cached videos, and license state) is stored outside the repository under `~/.sunbird-super-agent`.
+`pnpm run dev:super-agent` starts the DeepSeek Harness Web server (`http://127.0.0.1:3080`) together with the managed Sunbird backend (`http://127.0.0.1:5409`) and Sunbird frontend (`http://127.0.0.1:5173`) in one lifecycle. Mutable runtime data (SQLite database, account sessions, and cached videos) is stored outside the repository under `~/.sunbird-super-agent`.
 
 ### Build and Package Desktop
 
@@ -90,6 +111,31 @@ pnpm run package:desktop:mac:arm64:unsigned
 | `.agents/skills/sunbird-koubo-agent/` | Talking-head creator SOP skill (A → L workflow + account diagnosis) |
 | `apps/` | DeepSeek Harness CLI, Web, and Electron Desktop shells |
 | `scripts/setup-super-agent.ts` | One-command Sunbird Python / Playwright / Frontend runtime setup |
+
+## Author & Contact
+
+Built and maintained by **Sunbird (太阳鸟)** — GitHub: [@niupTang](https://github.com/niupTang).
+
+Interested in AI talking-head agents, DeepSeek Harness plugins, Douyin content workflows, or OpenFilm automation? Follow the WeChat Official Account or add WeChat below:
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="integrations/sunbird/media/mp.jpg" width="200" alt="Sunbird WeChat Official Account" />
+      <br />
+      <strong>太阳鸟公众号</strong>
+      <br />
+      AI content automation & creator workflow case studies
+    </td>
+    <td align="center">
+      <img src="integrations/sunbird/media/QR.png" width="200" alt="Sunbird Personal WeChat" />
+      <br />
+      <strong>太阳鸟个人微信</strong>
+      <br />
+      Connect for AI video production & plugin exchange
+    </td>
+  </tr>
+</table>
 
 ## Safety and Contributing
 

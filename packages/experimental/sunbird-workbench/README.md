@@ -30,11 +30,10 @@ The adapter also registers the bundled `sunbird-koubo-agent` SOP skill into `ctx
     manageRuntime: true
 ```
 
-## Authentication and commercial licensing
+## Authentication
 
 - When `manageRuntime: true`, the adapter automatically bridges its per-process inference token (`SUNBIRD_DSH_TOKEN`) to `SunbirdClient` via `X-Sunbird-Host-Token` for `/mcp` calls.
-- Sunbird's backend **always** enforces cloud license and 7-day offline grace validation (`license_registry.status()["valid"]`) even on host-bridge `/mcp` calls, returning HTTP `403` when the license is inactive or expired.
-- For an independently managed Sunbird backend, set `authToken` (bearer token from Sunbird login) or `hostToken` in a private profile patch and never commit secrets.
+- For an independently managed Sunbird backend, set `authToken` or `hostToken` in a private profile patch and never commit secrets.
 
 Publishing is absent by default because it changes third-party state. Set `enablePublishing: true` only when the profile's ordinary tool permission policy requires user confirmation.
 

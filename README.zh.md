@@ -26,7 +26,6 @@ flowchart LR
 - **高内聚口播 Agent 工具面（`@deepseek-ai/dsh-sunbird-workbench`）**：默认向模型注册 10 个口播创作与运营核心工具（开启 `enablePublishing: true` 时为 11 个），底层完整路由至太阳鸟 34 个 MCP 工具（同时支持 HTTP `/mcp` 与 stdio）。
 - **内置 `sunbird-koubo-agent` SOP 技能**：自动注册到宿主 `ctx.skills` 目录（同时同步在 `.agents/skills/sunbird-koubo-agent/SKILL.md`），固化五条铁律：先检索再建议、单 `project_id` 贯穿全周期、先证据核验绝不编造、提词器可用口播稿与 OpenFilm 交付、经验库必须经人工确认才写回。
 - **原生复用 DeepSeek Harness 模型推理**：太阳鸟后端的结构化分析任务（账号诊断、爆款拆解、观点雷达）通过本地令牌桥接通道（`SUNBIRD_DSH_URL` / `SUNBIRD_DSH_TOKEN`）直接调用 DeepSeek Harness 当前选中的模型，无需重复配置模型密钥。
-- **云端商业授权与 7 天离线宽限**：本地宿主桥接调用 `/mcp` 仍强制校验云端授权状态（`license_registry.status()["valid"]`），支持自动续期、7 天离线宽限以及系统时钟回拨保护。
 - **太阳鸟抖音工作台 UI（`integrations/sunbird`）**：
   - **对标内容库与工作台内播原作品**：采集抖音对标账号与作品、分页浏览与爆款拆解，并支持缓存与 `HTTP 206` 分片流式直接在工作台内播放原视频。
   - **账号诊断**：确定性汇总播放、2 秒跳出、5 秒完播、完整完播、均播时长与互动指标，对自有账号与对标账号生成四层结构化诊断报告并持久化入库。
@@ -34,6 +33,28 @@ flowchart LR
   - **Vibe-Motion 动画素材库**：1:1 复刻 8 套参数化动效模板（`ruler-progress`、`light-spotlight`、`fisheye-focus`、`claude-typer`、`vinyl-player`、`candlestick-kline`、`wechat-chat`、`chladni-cosmic`）及自定义 `window.film` HTML，可一键导出至 OpenFilm 工程 `pages/` 目录。
   - **OpenFilm Studio 剪辑联动**：导出拍剪交接包、初始化/绑定 OpenFilm 工程、拉起 Studio、执行渲染并将 MP4 成片与剪辑问题同步回太阳鸟。
   - **多平台发布中心**：支持抖音、视频号、小红书、B 站、快手、百家号多账号管理与自定义横/竖封面发布流程。
+
+## 页面预览
+
+### 对标雷达与创作者情报库
+
+<img src="integrations/sunbird/media/show/benchmark-intelligence.png" alt="对标雷达与创作者情报库" width="900" />
+
+### 账号流量诊断
+
+<img src="integrations/sunbird/media/show/account-diagnosis.png" alt="账号流量诊断" width="900" />
+
+### Vibe-Motion 动画素材库
+
+<img src="integrations/sunbird/media/show/motion-library.png" alt="Vibe-Motion 动画素材库" width="900" />
+
+### 双源数据中心
+
+<img src="integrations/sunbird/media/show/data-center.png" alt="双源数据中心" width="900" />
+
+### 多平台发布中心
+
+<img src="integrations/sunbird/media/show/publish-center.png" alt="多平台发布中心" width="900" />
 
 ## 快速开始
 
@@ -55,7 +76,7 @@ pnpm run dev:super-agent -- --no-open
 
 `pnpm run setup:super-agent` 会自动在 `integrations/sunbird/.venv` 创建 Python 虚拟环境、安装前端依赖并下载 Playwright Chromium。
 
-`pnpm run dev:super-agent` 会在同一生命周期内拉起 DeepSeek Harness Web 服务（`http://127.0.0.1:3080`）、太阳鸟后端（`http://127.0.0.1:5409`）与太阳鸟前端（`http://127.0.0.1:5173`）。所有本地可变数据（SQLite 数据库、账号登录态、视频缓存与授权状态）统一存放在 `~/.sunbird-super-agent`，不会污染代码仓库。
+`pnpm run dev:super-agent` 会在同一生命周期内拉起 DeepSeek Harness Web 服务（`http://127.0.0.1:3080`）、太阳鸟后端（`http://127.0.0.1:5409`）与太阳鸟前端（`http://127.0.0.1:5173`）。所有本地可变数据（SQLite 数据库、账号登录态与视频缓存）统一存放在 `~/.sunbird-super-agent`，不会污染代码仓库。
 
 ### 构建与打包桌面端
 
@@ -90,6 +111,31 @@ pnpm run package:desktop:mac:arm64:unsigned
 | `.agents/skills/sunbird-koubo-agent/` | 口播创作闭环与账号诊断 SOP Skill |
 | `apps/` | DeepSeek Harness CLI、Web 与 Electron 桌面端壳子 |
 | `scripts/setup-super-agent.ts` | 一键初始化太阳鸟 Python / Playwright / 前端运行时 |
+
+## 作者与交流
+
+本项目由 **太阳鸟** 构建与维护 — GitHub：[@niupTang](https://github.com/niupTang)。
+
+如果你对 AI 口播智能体、DeepSeek Harness 插件开发、抖音内容工作流或 OpenFilm 自动化剪辑感兴趣，欢迎关注太阳鸟公众号或添加个人微信交流：
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="integrations/sunbird/media/mp.jpg" width="200" alt="太阳鸟公众号" />
+      <br />
+      <strong>太阳鸟公众号</strong>
+      <br />
+      获取 AI 自媒体自动化运营实战案例
+    </td>
+    <td align="center">
+      <img src="integrations/sunbird/media/QR.png" width="200" alt="太阳鸟个人微信" />
+      <br />
+      <strong>太阳鸟个人微信</strong>
+      <br />
+      交流 AI 内容生产与插件实践
+    </td>
+  </tr>
+</table>
 
 ## 安全与参与贡献
 

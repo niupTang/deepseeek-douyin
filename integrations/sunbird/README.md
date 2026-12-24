@@ -15,7 +15,7 @@
 - [34 个 MCP 工具与口播闭环](#34-个-mcp-工具与口播闭环)
 - [支持的发布平台](#支持的发布平台)
 - [安装与启动](#安装与启动)
-- [运行数据与授权机制](#运行数据与授权机制)
+- [运行数据目录](#运行数据目录)
 - [目录结构](#目录结构)
 - [交流与支持](#交流与支持)
 - [许可证](#许可证)
@@ -24,8 +24,16 @@
 
 1. **统一生命周期托管**：在根目录运行 `pnpm run dev:super-agent` 后，DeepSeek Harness 插件 `@deepseek-ai/dsh-sunbird-workbench` 自动启动并托管 `sau_backend.py`（`127.0.0.1:5409`）与 `sau_frontend`（`127.0.0.1:5173`）。
 2. **原生复用 DSH 推理通道**：账号诊断、爆款拆解、观点雷达等结构化 LLM 调用通过 `backend_app/agent/dsh.py` 走本地桥接通道（`SUNBIRD_DSH_URL` / `SUNBIRD_DSH_TOKEN`），直接复用 DeepSeek Harness 当前选中的模型，不再需要单独维护模型配置页。
-3. **宿主安全桥接 + 商业授权校验**：DeepSeek Harness 通过 `X-Sunbird-Host-Token` 调用 `/mcp` 与 `/mcp/invoke`，后端仍强制校验云端授权与 7 天离线宽限（`license_registry.status()["valid"]`），未激活或过期返回 `403`。
+3. **宿主安全桥接**：DeepSeek Harness 通过本地进程令牌 `X-Sunbird-Host-Token` 调用 `/mcp` 与 `/mcp/invoke` 接口，完成工具调度与数据读写。
 4. **配套内置 SOP Skill**：`@deepseek-ai/dsh-sunbird-workbench` 自动向宿主注册 `sunbird-koubo-agent` 技能（同步位于仓库 `.agents/skills/sunbird-koubo-agent/SKILL.md`），规范 Agent 执行「先检索 → 单 `project_id` → 证据核验 → 提词器正文 → OpenFilm 交付 → 人工确认进化规则」。
+
+## 页面预览
+
+<img src="media/show/benchmark-intelligence.png" alt="对标雷达" width="800" />
+<img src="media/show/account-diagnosis.png" alt="账号流量诊断" width="800" />
+<img src="media/show/motion-library.png" alt="Vibe-Motion 动画素材库" width="800" />
+<img src="media/show/data-center.png" alt="双源数据中心" width="800" />
+<img src="media/show/publish-center.png" alt="多平台发布中心" width="800" />
 
 ## 核心功能模块
 
@@ -96,10 +104,10 @@ cd integrations/sunbird
 .venv/bin/python -m unittest discover -s tests -p "test_*.py"
 ```
 
-## 运行数据与授权机制
+## 运行数据目录
 
-- **数据目录**：未显式传入 `SAU_BASE_DIR` 且本机存在 `~/.sunbird-super-agent` 时，`conf.py` 默认将数据库、Cookie、缓存视频与授权文件读写到 `~/.sunbird-super-agent`，避免与仓库内空库混淆。
-- **云端授权**：支持云端激活、自动续期、7 天离线宽限期与离线时钟回拨检测；本地配置文件 `conf.py`、数据库、Cookie 与运行日志均已加入 `.gitignore`。
+- **数据隔离**：未显式传入 `SAU_BASE_DIR` 且本机存在 `~/.sunbird-super-agent` 时，`conf.py` 默认将数据库、Cookie 与缓存视频读写到 `~/.sunbird-super-agent`，避免与仓库内空库混淆。
+- **敏感文件忽略**：本地配置文件 `conf.py`、数据库、Cookie 与运行日志均已加入 `.gitignore`，不会提交到 Git。
 
 ## 目录结构
 
