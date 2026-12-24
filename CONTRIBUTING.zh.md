@@ -1,23 +1,31 @@
-# 贡献
+# 参与贡献
 
 [English](CONTRIBUTING.md) | 中文
 
-感谢你愿意为 DeepSeek Harness 作出贡献！
+感谢你关注基于 DeepSeek Harness 与太阳鸟抖音插件构建的 **Sunbird Douyin Agent**（`deepseeek-douyin`）。
 
-我们深信开源社区的力量，这份信念从项目最初就塑造着 DeepSeek Harness。
+## 开发流程
 
-DeepSeek Harness 仍处于早期阶段，并在积极开发中。很抱歉，我们目前无法接受外部 PR（Pull Request）。不过，贡献代码远非帮助本仓库建设的唯一途径。你还可以通过许多其他方式参与进来：
+1. 从 [niupTang/deepseeek-douyin](https://github.com/niupTang/deepseeek-douyin) 的 `main` 分支拉取并创建特性分支。
+2. 初始化工作区与太阳鸟运行时：
+   ```sh
+   pnpm install
+   pnpm run setup:super-agent
+   ```
+3. 提交代码前请先通过测试与类型检查：
+   - Harness 抖音插件侧：
+     ```sh
+     pnpm exec vitest run packages/experimental/sunbird-workbench/tests/
+     pnpm run typecheck
+     ```
+   - 太阳鸟 Python 后端侧：
+     ```sh
+     cd integrations/sunbird
+     .venv/bin/python -m unittest discover -s tests -p "test_*.py"
+     ```
+4. 严禁提交本地账号 Cookie、SQLite 数据库、`.env` 文件、授权凭据或运行日志（本地数据统一保存在仓库外的 `~/.sunbird-super-agent`）。
 
-- 在 GitHub Discussions 中发现并报告问题或 bug：
-  - 为你希望引起团队关注的讨论投票。我们的团队规模很小，可能无法回复每个帖子，但我们会持续关注，并在分配资源时将这些讨论纳入考虑。
-- 为生态系统作出贡献：
-  - 创建令你感兴趣的插件，并分享给其他人：
-    - 为你的 GitHub 项目添加 `dsh-plugin` 话题，让其他人更容易找到你的插件。
-  - 撰写有关 DeepSeek Harness 的博客文章和操作指南。
-  - 回答问题并帮助其他社区成员。
+## 反馈问题
 
-DeepSeek Harness 的设计支持深度定制。我们并不认为官方仓库中的包天然就比社区开发的包更重要。你可以将本仓库看作一种理念、一份官方示例以及一处灵感来源，而不是我们要求社区遵循的方向。
-
-我们已经看到社区中涌现出令人期待的项目，也希望生态系统继续沿着自己的方向发展。
-
-探索未至之境。
+- 请在 [niupTang/deepseeek-douyin](https://github.com/niupTang/deepseeek-douyin/issues) 提交 Issue，附上复现步骤、系统与 Node/Python 版本以及脱敏日志。
+- 若属于上游 DeepSeek Harness 核心框架本身的问题，请参考 [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness)。

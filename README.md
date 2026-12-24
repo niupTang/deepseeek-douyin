@@ -1,77 +1,103 @@
-# DeepSeek Harness
+# Sunbird Douyin Agent (Built on DeepSeek Harness + Douyin Plugin)
 
 English | [中文](README.zh.md)
 
-DeepSeek Harness (`dsh`) is an open-source agent harness developed by [DeepSeek AI](https://deepseek.com).
+**Sunbird Douyin Agent** is a talking-head (口播) video creation and Douyin operations agent base built on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (`dsh`) and the **Sunbird Douyin Plugin** (`@deepseek-ai/dsh-sunbird-workbench` + `integrations/sunbird`).
 
-It is built on an **everything-is-a-plugin** architecture and powered by [Cordis](https://github.com/cordiverse/cordis), whose design is described in [_A Programming Paradigm for Spatiotemporal Composability_](https://arxiv.org/abs/2608.25512).
+Instead of treating AI as a detached chat box, it combines DeepSeek Harness's plugin-native agent runtime with Sunbird's local Douyin workbench so creators can drive the entire **Idea → Benchmark → Account Diagnosis → Evidence → Script → Shoot/Edit Plan → Vibe-Motion & OpenFilm → Publish & Post-Publish Review → Personal Style Evolution** loop in one conversation.
 
-Documentation: [https://deepseek-harness.github.io/deepseek-harness/](https://deepseek-harness.github.io/deepseek-harness/)
+## Core Architecture
 
-## Developer preview
-
-DeepSeek Harness is in _developer preview_ and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
-
-Review the [safety notice](SAFETY.md) before running the project.
-
-## Run
-
-### Run from `npm`
-
-Install `Node.js`, then run:
-
-```sh
-npx @deepseek-ai/dsh web
+```mermaid
+flowchart LR
+    A[Ideas & Benchmarks] --> E[DeepSeek Harness Agent]
+    B[Own Videos & Materials] --> E
+    C[Personal Style & Rules] --> E
+    E --> D[sunbird_* 11 Tools + sunbird-koubo-agent SOP]
+    D --> F[Sunbird Douyin Backend /mcp 34 Tools]
+    F --> G[Account Diagnosis & Data Center]
+    F --> H[Vibe-Motion 8 Templates + OpenFilm Studio]
+    F --> I[Douyin & Multi-Platform Publish Center]
+    G --> C
 ```
 
-The command starts the Web UI at `http://127.0.0.1:3080` by default and opens it in the default browser for a local launch. An SSH launch only prints the host URL because the SSH client or editor owns the local forwarded address. Pass `--no-open` to run the server without opening a browser. See [Web UI guide](docs/user/guide/index.md).
+### What the Douyin Plugin Adds on Top of DeepSeek Harness
 
-### Run from source
+- **High-Cohesion Talking-Head Agent Tools (`@deepseek-ai/dsh-sunbird-workbench`)**: Exposes 10 core conversation tools by default (11 when `enablePublishing: true`), routing cleanly to 34 Sunbird MCP tools across HTTP `/mcp` and stdio.
+- **Bundled `sunbird-koubo-agent` SOP Skill**: Automatically registered into the host `ctx.skills` catalog (and mirrored under `.agents/skills/sunbird-koubo-agent/SKILL.md`), enforcing five creator disciplines: search-first context retrieval, single `project_id` tracking, strict evidence verification without fabrication, teleprompter-ready scripts + OpenFilm delivery, and human-approved rule evolution.
+- **Native DeepSeek Harness Inference Bridge**: Sunbird's backend delegates structured LLM tasks (account diagnosis, benchmark breakdown, idea radar) directly to the active model selected in DeepSeek Harness via a local token-authenticated bridge (`SUNBIRD_DSH_URL` / `SUNBIRD_DSH_TOKEN`), with no duplicate model configuration needed.
+- **Cloud License Enforcement with 7-Day Offline Grace**: Local host-bridge `/mcp` calls always validate cloud license status (`license_registry.status()["valid"]`), supporting automatic token renewal and 7-day offline grace with clock-rollback protection.
+- **Sunbird Douyin Workbench UI (`integrations/sunbird`)**:
+  - **Benchmark Intelligence & In-Workbench Playback**: Collect Douyin benchmark accounts/videos, paginate and break down viral hooks, and stream cached original Douyin videos directly inside the workbench (`HTTP 206` Range streaming).
+  - **Account Diagnosis**: Deterministic metric extraction (2s bounce, 5s retention, completion rate, avg duration, engagement) + structured own & benchmark account diagnosis persisted to history.
+  - **Dual-Source Data Center**: Unified view of synced Douyin works and multi-platform publish records with KPI strips, follower calibration, and CSV export.
+  - **Vibe-Motion Animated Asset Library**: 8 authentic 1:1 parameterized templates (`ruler-progress`, `light-spotlight`, `fisheye-focus`, `claude-typer`, `vinyl-player`, `candlestick-kline`, `wechat-chat`, `chladni-cosmic`) + custom `window.film` HTML exportable directly to OpenFilm `pages/`.
+  - **OpenFilm Studio Bridge**: Initialize/bind OpenFilm editing projects, open Studio, render MP4 deliverables, and sync versions & editing issues back to Sunbird.
+  - **Multi-Platform Publish Center**: Managed multi-account publishing (Douyin, WeChat Channels, Xiaohongshu, Bilibili, Kuaishou, Baijiahao) with custom cover workflows.
 
-To run from a repository checkout:
+## Quick Start
+
+### Prerequisites
+
+- Node.js `>= 24.9.0` (or Node 22+ with `pnpm`)
+- Python `>= 3.11`
+- Optional: local [OpenFilm](https://github.com/newopenapi/openfilm) CLI for automated video rendering
+
+### Install and Run from Source
 
 ```sh
-git clone https://github.com/deepseek-ai/deepseek-harness.git
-cd deepseek-harness
+git clone https://github.com/niupTang/deepseeek-douyin.git
+cd deepseeek-douyin
 pnpm install
-pnpm run build
-pnpm dsh web
+pnpm run setup:super-agent
+pnpm run dev:super-agent -- --no-open
 ```
 
-`pnpm run build` prepares the repository artifacts. `pnpm dsh web` uses those built artifacts without rebuilding.
+`pnpm run setup:super-agent` prepares the Python virtual environment under `integrations/sunbird/.venv`, installs frontend dependencies, and downloads Playwright Chromium.
 
-## Community and support
+`pnpm run dev:super-agent` starts the DeepSeek Harness Web server (`http://127.0.0.1:3080`) together with the managed Sunbird backend (`http://127.0.0.1:5409`) and Sunbird frontend (`http://127.0.0.1:5173`) in one lifecycle. Mutable runtime data (SQLite database, account sessions, cached videos, and license state) is stored outside the repository under `~/.sunbird-super-agent`.
 
-- Submit feedback or bug reports through [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).
-- Add the [`dsh-plugin`](https://github.com/topics/dsh-plugin) topic to your plugin repository for discoverability.
-- Join <a href="https://discord.gg/4MrtZUhpxg">DeepSeek Harness Discord community</a>.
+### Build and Package Desktop
 
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Development
-
-Start with the [development guide](docs/development.md) and [architecture documentation](docs/architecture.md).
-
-`pnpm run dev:web` builds, serves, and rebuilds client bundles on source edits in one terminal, and `make help` lists the matching Make targets for Web and Desktop; the guide's application commands section owns the full table.
-
-For agents, follow [AGENTS.md](AGENTS.md).
-
-## Citation
-
-```bibtex
-@misc{deepseek-harness2026,
-  title={DeepSeek Harness: Everything is a Plugin},
-  author={DeepSeek-AI},
-  year={2026},
-  publisher={GitHub},
-  howpublished={\url{https://github.com/deepseek-ai/deepseek-harness}},
-}
+```sh
+pnpm run build:desktop
+pnpm run package:desktop:mac:arm64:unsigned
 ```
 
-## License
+## Agent Tool Surface
 
-[MIT](LICENSE)
+| Tool | Purpose |
+| --- | --- |
+| `sunbird_search_context` | Retrieve all four creator inputs in one call (A ideas, B benchmarks, C own videos/materials/issues, D personal style rules) |
+| `sunbird_diagnose_account` | List own/benchmark accounts, inspect structured performance facts, and run/persist account diagnosis reports |
+| `sunbird_benchmark` | Collect Douyin benchmark accounts, browse videos, run viral breakdowns, and extract idea radar angles |
+| `sunbird_idea_and_profile` | Capture/list ideas and maintain personal style, shooting, and editing-pitfall rules |
+| `sunbird_project` | Create, list, and inspect talking-head creation projects tracked by a single `project_id` |
+| `sunbird_add_evidence` | Attach verified/unverified/missing cases, materials, clips, or facts with fallback actions |
+| `sunbird_save_draft` | Save versioned teleprompter-ready scripts (`script`) and shoot/edit plans (`shoot_edit_plan`) |
+| `sunbird_motion_library` | Browse, create, and export Vibe-Motion animated assets directly into OpenFilm `pages/` |
+| `sunbird_openfilm` | Export handoff bundles, list/init/open OpenFilm Studio projects, render & sync MP4 deliverables |
+| `sunbird_feedback_loop` | Bind published metrics, record 3-line reviews, propose rule updates, and apply user-approved rules |
+| `sunbird_publish_video` | *(Disabled by default)* Publish video files via configured platform accounts after explicit confirmation |
 
-Third-party dependencies and their licenses are disclosed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+## Repository Structure
+
+| Path | Role |
+| --- | --- |
+| `packages/experimental/sunbird-workbench/` | DeepSeek Harness Douyin plugin (11 tools + DSH inference bridge + bundled SOP skill) |
+| `packages/client/ui-sunbird-workbench/` | Embedded Sunbird Workbench panel inside Harness Web/Desktop UI |
+| `integrations/sunbird/` | Sunbird Douyin backend (34 MCP tools), Vue3 workbench UI, and Playwright uploaders |
+| `.agents/skills/sunbird-koubo-agent/` | Talking-head creator SOP skill (A → L workflow + account diagnosis) |
+| `apps/` | DeepSeek Harness CLI, Web, and Electron Desktop shells |
+| `scripts/setup-super-agent.ts` | One-command Sunbird Python / Playwright / Frontend runtime setup |
+
+## Safety and Contributing
+
+- Review [SAFETY.md](SAFETY.md) before enabling automated publishing or running agent commands on production accounts.
+- See [CONTRIBUTING.md](CONTRIBUTING.md) for development and contribution guidelines.
+- Review [BRAND_GUIDELINES.md](BRAND_GUIDELINES.md) regarding DeepSeek Harness trademark usage.
+
+## License and Attribution
+
+- The underlying DeepSeek Harness framework is licensed under the [MIT License](LICENSE), with third-party disclosures in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- The vendored Sunbird integration under `integrations/sunbird/` retains its license terms in [integrations/sunbird/LICENSE](integrations/sunbird/LICENSE) (details in `integrations/sunbird/README.md`).

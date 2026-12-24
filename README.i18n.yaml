@@ -2,33 +2,36 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write README.md
-/deepseek-harness:
-  en: f68c4f080ce55ff2
-  zh: 88a76d7f7f0b260e
-/deepseek-harness/developer-preview:
-  en: 4ef4d8a71ac143f0
-  zh: 1bfc3149ba8e5543
-/deepseek-harness/run:
-  en: 4e0248e4c6474fc6
-  zh: eb2fb8d78c7d6bc0
-/deepseek-harness/run/run-from-npm:
-  en: e22005cd42e6cbad
-  zh: 0f536f4208df1d60
-/deepseek-harness/run/run-from-source:
-  en: 819e3f7c144d0d64
-  zh: de815f040975dba7
-/deepseek-harness/community-and-support:
-  en: 20acf6451fdc869b
-  zh: d06246dd019ecef7
-/deepseek-harness/contributing:
-  en: cabc2d3e9f8898bd
-  zh: 83b6d238bae29ce3
-/deepseek-harness/development:
-  en: 803ca2b11b497bed
-  zh: 8b4071eb0e7783ef
-/deepseek-harness/citation:
-  en: 6704e9e5a8d49a91
-  zh: 85c9cdd8d56f8e9d
-/deepseek-harness/license:
-  en: 926995344fc1c72b
-  zh: c92fab5abf85932f
+/sunbird-douyin-agent-built-on-deepseek-harness-douyin-plugin:
+  en: 37329df1b76ff6be
+  zh: ba598bad3ecd672a
+/sunbird-douyin-agent-built-on-deepseek-harness-douyin-plugin/core-architecture:
+  en: 8e175c00a26e2acf
+  zh: 37696454848e0fea
+/sunbird-douyin-agent-built-on-deepseek-harness-douyin-plugin/core-architecture/what-the-douyin-plugin-adds-on-top-of-deepseek-harness:
+  en: 371683b2bdef17b4
+  zh: c29405898f533e70
+/sunbird-douyin-agent-built-on-deepseek-harness-douyin-plugin/quick-start:
+  en: 1985dd2230f19f78
+  zh: 37665fe48339b410
+/sunbird-douyin-agent-built-on-deepseek-harness-douyin-plugin/quick-start/prerequisites:
+  en: a8d4a47e54fddffc
+  zh: 18607bc3baf30e2b
+/sunbird-douyin-agent-built-on-deepseek-harness-douyin-plugin/quick-start/install-and-run-from-source:
+  en: 0c82828044461db2
+  zh: 5ee8a98ee05b9cb6
+/sunbird-douyin-agent-built-on-deepseek-harness-douyin-plugin/quick-start/build-and-package-desktop:
+  en: 7c1e30dca7c1aa84
+  zh: 5695f781bc1a1540
+/sunbird-douyin-agent-built-on-deepseek-harness-douyin-plugin/agent-tool-surface:
+  en: aa9bec72842e58ef
+  zh: 4bf4f2638979923a
+/sunbird-douyin-agent-built-on-deepseek-harness-douyin-plugin/repository-structure:
+  en: bac6805865d4f09e
+  zh: fcea12de8d51b4d4
+/sunbird-douyin-agent-built-on-deepseek-harness-douyin-plugin/safety-and-contributing:
+  en: ad40456660cebadc
+  zh: c726fd3a435e716a
+/sunbird-douyin-agent-built-on-deepseek-harness-douyin-plugin/license-and-attribution:
+  en: 42420c2026d0e67b
+  zh: 9f2c7aff7ed321d5
