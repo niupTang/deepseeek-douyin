@@ -1,0 +1,9 @@
+- insert:
+    - id: browser-use
+      name: '@deepseek-ai/dsh-browser-use'
+
+    - id: browser-use-stagehand
+      name: '@deepseek-ai/dsh-experimental-browser-use-stagehand-native'
+      config:
+        mode: launch
+        headless: false

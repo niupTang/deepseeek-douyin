@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-11-03-sunbird-workbench-adapter.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-11-03-sunbird-workbench-adapter.md
+/agent-note-sunbird-runs-behind-a-workbench-adapter:
+  en: 5b5c9822bb241c3a
+  zh: b27f61ade8555737
+/agent-note-sunbird-runs-behind-a-workbench-adapter/problem:
+  en: 661e582ff474fbd3
+  zh: 249341014a2d449c
+/agent-note-sunbird-runs-behind-a-workbench-adapter/decision:
+  en: 5e865d6a064784e2
+  zh: b13c96b769caaf86
+/agent-note-sunbird-runs-behind-a-workbench-adapter/alternatives-considered:
+  en: 2735beec66f4fdea
+  zh: 555a9d7f332bf91d
+/agent-note-sunbird-runs-behind-a-workbench-adapter/consequences:
+  en: df053061bc8cb05c
+  zh: 6e244b4232823552
