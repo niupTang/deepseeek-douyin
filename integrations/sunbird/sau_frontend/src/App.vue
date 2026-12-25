@@ -1,95 +1,68 @@
 <template>
   <router-view v-if="isLoginPage" />
-  <el-container v-else class="app-shell">
-    <el-aside :width="isCollapse ? '72px' : '248px'" class="app-sidebar">
-      <div class="brand">
-        <div class="brand-mark">↗</div>
-        <div v-show="!isCollapse" class="brand-copy">
-          <strong>Sunbird OS</strong>
-          <span>本地内容运营工作台</span>
+  <div v-else class="app-shell">
+    <header class="app-header">
+      <div class="header-top">
+        <button type="button" class="brand" @click="router.push('/')">
+          <span class="brand-mark">↗</span>
+          <span class="brand-copy">
+            <strong>Sunbird OS</strong>
+            <small>本地内容运营工作台</small>
+          </span>
+        </button>
+
+        <div class="header-motto">
+          <span class="motto-dot"></span>
+          <span>本周重点：把每条内容变成下一条的证据</span>
         </div>
-      </div>
 
-      <el-menu
-        :router="true"
-        :default-active="activeMenu"
-        :collapse="isCollapse"
-        class="sidebar-menu"
-      >
-        <el-menu-item index="/">
-          <el-icon><DataAnalysis /></el-icon>
-          <template #title>增长总览</template>
-        </el-menu-item>
-        <el-menu-item index="/benchmark-management">
-          <el-icon><Aim /></el-icon>
-          <template #title>对标</template>
-        </el-menu-item>
-        <el-menu-item index="/benchmark-search">
-          <el-icon><Search /></el-icon>
-          <template #title>抖音搜索</template>
-        </el-menu-item>
-        <el-menu-item index="/idea-radar">
-          <el-icon><DataAnalysis /></el-icon>
-          <template #title>爆款拆解</template>
-        </el-menu-item>
-        <el-menu-item index="/own-content-review">
-          <el-icon><TrendCharts /></el-icon>
-          <template #title>作品复盘</template>
-        </el-menu-item>
-        <el-menu-item index="/account-diagnosis">
-          <el-icon><Aim /></el-icon>
-          <template #title>账号诊断</template>
-        </el-menu-item>
-        <el-menu-item index="/material-management">
-          <el-icon><Picture /></el-icon>
-          <template #title>素材资产</template>
-        </el-menu-item>
-        <el-menu-item index="/video-projects">
-          <el-icon><Film /></el-icon>
-          <template #title>剪辑成片</template>
-        </el-menu-item>
-        <el-menu-item index="/publish-center">
-          <el-icon><Upload /></el-icon>
-          <template #title>发布中心</template>
-        </el-menu-item>
-        <el-menu-item index="/account-management">
-          <el-icon><User /></el-icon>
-          <template #title>账号管理</template>
-        </el-menu-item>
-        <el-menu-item index="/data">
-          <el-icon><PieChart /></el-icon>
-          <template #title>数据中心</template>
-        </el-menu-item>
-      </el-menu>
-
-      <div v-show="!isCollapse" class="sidebar-note">
-        <span>本周重点</span>
-        <strong>把每条内容变成下一条的证据</strong>
-      </div>
-    </el-aside>
-
-    <el-container class="workspace">
-      <el-header class="topbar">
-        <button class="icon-button" aria-label="切换侧边栏" @click="toggleSidebar"><el-icon><Fold /></el-icon></button>
-        <div class="global-search"><el-icon><Search /></el-icon><span>搜索作品、对标账号或关键词...</span><kbd>⌘ K</kbd></div>
         <div class="topbar-actions">
-          <el-button class="sync-button" text :icon="Refresh" :loading="syncingData" @click="syncData">同步数据</el-button>
-          <el-button class="new-button" type="primary" :icon="Plus" @click="router.push('/own-content-review')">新建复盘</el-button>
-          <button class="notification-button" aria-label="通知"><el-icon><Bell /></el-icon><i></i></button>
-          <button class="theme-button" aria-label="切换主题">☼</button>
-          <div class="profile"><span class="profile-avatar"><el-icon><User /></el-icon></span><span class="profile-name">用户</span><el-icon><ArrowDown /></el-icon></div>
+          <el-button class="sync-button" text :icon="Refresh" :loading="syncingData" @click="syncData">
+            同步数据
+          </el-button>
+          <el-button class="new-button" type="primary" size="small" :icon="Plus" @click="router.push('/own-content-review')">
+            新建复盘
+          </el-button>
+          <el-dropdown trigger="click" @command="handleUserCommand">
+            <button type="button" class="profile">
+              <span class="profile-avatar"><el-icon><User /></el-icon></span>
+              <span class="profile-name">{{ displayUserName }}</span>
+              <el-icon class="profile-caret"><ArrowDown /></el-icon>
+            </button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="accounts">账号管理</el-dropdown-item>
+                <el-dropdown-item command="logout" divided>解绑当前设备</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </div>
-      </el-header>
+      </div>
 
-      <el-main class="app-main">
-        <router-view />
-      </el-main>
-    </el-container>
-  </el-container>
+      <nav ref="tabsNavRef" class="top-tabs" aria-label="主导航">
+        <button
+          v-for="item in navItems"
+          :key="item.path"
+          type="button"
+          class="top-tab"
+          :class="{ 'is-active': activeMenu === item.path }"
+          :data-path="item.path"
+          @click="router.push(item.path)"
+        >
+          <el-icon class="tab-icon"><component :is="item.icon" /></el-icon>
+          <span class="tab-label">{{ item.label }}</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="app-main">
+      <router-view />
+    </main>
+  </div>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores'
 import { ownContentApi } from '@/api/ownContent'
@@ -98,17 +71,13 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Aim,
   ArrowDown,
-  Bell,
   DataAnalysis,
   Film,
-  Fold,
-  HomeFilled,
   Picture,
   PieChart,
   Plus,
   Refresh,
   Search,
-  SwitchButton,
   TrendCharts,
   Upload,
   User,
@@ -117,30 +86,48 @@ import {
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
-const isCollapse = ref(false)
 const syncingData = ref(false)
+const tabsNavRef = ref(null)
 const { ensureDownloadDirectory } = useDownloadDirectory()
 
-const pageMeta = {
-  '/': { kicker: 'Dashboard', title: '增长总览' },
-  '/benchmark-management': { kicker: 'Benchmark', title: '抖音对标管理' },
-  '/benchmark-search': { kicker: 'Search', title: '抖音搜索' },
-  '/idea-radar': { kicker: 'Insight', title: '爆款拆解' },
-  '/own-content-review': { kicker: 'Review', title: '作品复盘' },
-  '/account-diagnosis': { kicker: 'Diagnosis', title: '账号流量诊断' },
-  '/material-management': { kicker: 'Assets', title: '素材资产' },
-  '/video-projects': { kicker: 'Video Projects', title: '剪辑成片' },
-  '/publish-center': { kicker: 'Publish', title: '发布中心' },
-  '/account-management': { kicker: 'Accounts', title: '账号管理' },
-  '/data': { kicker: 'Data', title: '数据中心' },
-}
+const navItems = [
+  { path: '/', label: '增长总览', icon: DataAnalysis },
+  { path: '/benchmark-management', label: '对标', icon: Aim },
+  { path: '/benchmark-search', label: '抖音搜索', icon: Search },
+  { path: '/idea-radar', label: '爆款拆解', icon: DataAnalysis },
+  { path: '/own-content-review', label: '作品复盘', icon: TrendCharts },
+  { path: '/account-diagnosis', label: '账号诊断', icon: Aim },
+  { path: '/material-management', label: '素材资产', icon: Picture },
+  { path: '/video-projects', label: '剪辑成片', icon: Film },
+  { path: '/publish-center', label: '发布中心', icon: Upload },
+  { path: '/account-management', label: '账号管理', icon: User },
+  { path: '/data', label: '数据中心', icon: PieChart },
+]
 
 const activeMenu = computed(() => route.path)
-const routeMeta = computed(() => pageMeta[route.path] || pageMeta['/'])
 const isLoginPage = computed(() => route.path === '/login')
+const displayUserName = computed(() => userStore.user?.name || userStore.user?.username || '用户')
 
-const toggleSidebar = () => {
-  isCollapse.value = !isCollapse.value
+watch(
+  () => route.path,
+  async (path) => {
+    await nextTick()
+    const nav = tabsNavRef.value
+    if (!nav) return
+    const activeEl = nav.querySelector(`.top-tab[data-path="${path}"]`)
+    if (activeEl && typeof activeEl.scrollIntoView === 'function') {
+      activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
+    }
+  },
+  { immediate: true }
+)
+
+const handleUserCommand = (command) => {
+  if (command === 'accounts') {
+    router.push('/account-management')
+  } else if (command === 'logout') {
+    logout()
+  }
 }
 
 const syncData = async () => {
@@ -198,186 +185,227 @@ const logout = async () => {
 <style lang="scss" scoped>
 .app-shell {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   background:
     radial-gradient(ellipse 70% 55% at 0% 0%, #ffe4e0 0%, #fff8f7 36%, transparent 68%),
     radial-gradient(ellipse 75% 65% at 100% 100%, #dceaff 0%, #f3f7ff 42%, transparent 75%),
     linear-gradient(145deg, #ffffff 0%, #f6f9ff 100%);
 }
 
-.app-sidebar {
+.app-header {
   position: sticky;
   top: 0;
-  height: 100vh;
-  overflow-y: auto;
-  border-right: 1px solid #e6e8ec;
-  background: rgba(255, 255, 255, 0.76);
+  z-index: 40;
+  border-bottom: 1px solid #e4ebf5;
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(16px);
-  transition: width 0.24s ease;
+}
+
+.header-top {
+  height: 56px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid #eef3f9;
 }
 
 .brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  height: 88px;
-  padding: 0 18px;
-  border-bottom: 1px solid #edf2f8;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  flex: 0 0 auto;
+  text-align: left;
 }
 
 .brand-mark {
-  width: 44px;
-  height: 44px;
-  border-radius: 14px 14px 14px 4px;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px 11px 11px 4px;
   display: grid;
   place-items: center;
   flex: 0 0 auto;
   background: linear-gradient(145deg, #ff6d59, #ef3d40);
   color: #ffffff;
-  font-size: 24px;
+  font-size: 18px;
   font-weight: 800;
   transform: rotate(-28deg);
 }
 
 .brand-copy {
-  min-width: 0;
-
-  strong,
-  span {
-    display: block;
-  }
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
 
   strong {
     color: #14171f;
-    font-size: 16px;
-  }
-
-  span {
-    margin-top: 2px;
-    color: #7a8493;
-    font-size: 12px;
-  }
-}
-
-.sidebar-menu {
-  border-right: 0;
-  padding: 18px 10px;
-
-  :deep(.el-menu-item) {
-    height: 46px;
-    margin-bottom: 6px;
-    border-radius: 11px;
-    color: #66758f;
     font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
 
-  :deep(.el-menu-item.is-active) {
-    background: linear-gradient(100deg, #ff6557, #ff8470);
-    color: #ffffff;
-  }
-}
-
-.sidebar-note {
-  margin: 0 14px 14px;
-  padding: 14px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  background: #f8fafc;
-
-  span,
-  strong {
-    display: block;
-  }
-
-  span {
-    margin-bottom: 6px;
+  small {
     color: #7a8493;
     font-size: 12px;
   }
-
-  strong {
-    color: #1f2937;
-    font-size: 13px;
-    line-height: 1.5;
-  }
 }
 
-.workspace {
-  min-width: 0;
-}
-
-.topbar {
-  height: 66px;
-  padding: 0 24px;
-  display: flex;
+.header-motto {
+  display: inline-flex;
   align-items: center;
-  gap: 16px;
-  border-bottom: 1px solid #e4ebf5;
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(12px);
+  gap: 7px;
+  padding: 5px 12px;
+  border: 1px solid #eceff5;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #526177;
+  font-size: 12px;
+  white-space: nowrap;
 }
 
-.icon-button {
-  width: 36px;
-  height: 36px;
-  border: 1px solid #e4ebf5;
-  border-radius: 11px;
-  background: #f7faff;
-  color: #4d6d9b;
-  cursor: pointer;
+.motto-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff6557;
 }
-
-.global-search {
-  width: min(430px, 42vw);
-  height: 40px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 12px;
-  border: 1px solid #e3ebf5;
-  border-radius: 11px;
-  background: #f6f9fd;
-  color: #a0adbf;
-  font-size: 13px;
-}
-.global-search kbd { margin-left: auto; padding: 2px 7px; border: 1px solid #e0e8f3; border-radius: 6px; background: #fff; color: #8c9ab0; font-size: 11px; }
-.global-search .el-icon { color:#6888b6; font-size:18px; }
 
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   margin-left: auto;
 }
-.sync-button { color:#71819a; }.new-button { border-radius:9px; background:#ff6859; border-color:#ff6859; }.notification-button,.theme-button { position:relative; width:36px; height:36px; display:grid; place-items:center; color:#536987; font-size:20px; }.notification-button i { position:absolute; top:4px; right:4px; width:7px; height:7px; border-radius:50%; background:#ff6557; }.profile { display:flex; align-items:center; gap:7px; padding-left:10px; border-left:1px solid #e7edf5; color:#293a56; font-size:13px; }.profile-avatar { width:32px; height:32px; display:grid; place-items:center; border-radius:50%; background:linear-gradient(145deg,#303944,#151b28); color:#fff; font-size:12px; }.profile small { padding:3px 6px; border-radius:6px; background:#fff2d8; color:#c28a2d; font-size:10px; }.profile .el-icon { color:#657792; }
+
+.sync-button {
+  color: #607089;
+  font-size: 13px;
+}
+
+.new-button {
+  border-radius: 9px;
+  background: #ff6859;
+  border-color: #ff6859;
+  font-weight: 600;
+}
+
+.profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px 4px 10px;
+  border: 0;
+  border-left: 1px solid #e7edf5;
+  background: transparent;
+  color: #293a56;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.profile-avatar {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #303944, #151b28);
+  color: #fff;
+  font-size: 12px;
+}
+
+.profile-caret {
+  color: #657792;
+  font-size: 12px;
+}
+
+.top-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 24px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.top-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #5b6b84;
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+
+  &:hover {
+    background: rgba(255, 104, 89, 0.08);
+    color: #1f2937;
+  }
+
+  &.is-active {
+    background: linear-gradient(100deg, #ff6557, #ff8470);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(255, 101, 87, 0.24);
+  }
+}
+
+.tab-icon {
+  font-size: 15px;
+}
 
 .app-main {
-  min-height: calc(100vh - 66px);
-  padding: 26px 28px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 22px 26px 28px;
   background: transparent;
-  overflow-y: auto;
+}
+
+@media (max-width: 1120px) {
+  .header-motto {
+    display: none;
+  }
 }
 
 @media (max-width: 860px) {
-  .app-sidebar {
+  .header-top {
+    padding: 0 14px;
+    gap: 8px;
+  }
+
+  .brand-copy small {
     display: none;
   }
 
-  .topbar {
-    padding: 0 16px;
+  .top-tabs {
+    padding: 8px 14px;
   }
 
-  .global-search { display:none; }
-
-  .topbar-actions {
-    gap: 4px;
+  .sync-button,
+  .profile-name {
+    display: none;
   }
-
-  .sync-button,.new-button { display:none; }
-
-  .profile-name,.profile small { display:none; }
 
   .app-main {
-    padding: 16px;
+    padding: 16px 14px 24px;
   }
 }
 </style>

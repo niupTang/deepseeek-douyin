@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "score": 100,
+  "checked_at": "2026-12-24T15:07:38.741366+00:00",
+  "deliverable_dir": "/Users/taiyangniao/WeChatProjects/DeepSeek/koubo-harness/deliverables/20261224-ai-rough-cut-workflow",
+  "checks": {
+    "G0_required_files": true,
+    "G1_teleprompter_purity": true,
+    "G2_length_45_65s": true,
+    "G3_no_banned_phrases": true,
+    "G4_cold_opening_hook": true,
+    "G5_ending_engagement_hook": true,
+    "G6_evidence_verified": true,
+    "G7_shoot_edit_plan": true
+  },
+  "metrics": {
+    "effective_chars": 276,
+    "estimated_sec": 61.3,
+    "line_count": 12,
+    "verified_evidence_count": 2,
+    "matched_vibe_motion_templates": [
+      "ruler-progress",
+      "light-spotlight",
+      "fisheye-focus",
+      "claude-typer",
+      "wechat-chat"
+    ]
+  },
+  "errors": [],
+  "warnings": []
+}

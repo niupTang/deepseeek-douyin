@@ -1,0 +1,33 @@
+{
+  "task_id": "20261224-ai-rough-cut-workflow",
+  "generated_at": "2026-12-24T23:06:00+08:00",
+  "items": [
+    {
+      "id": "EV-01",
+      "source_type": "own_video",
+      "claim_supported": "很多口播不是前5秒留不住，而是10秒后视觉疲劳导致完播断崖",
+      "origin": "太阳鸟自有抖音账号诊断报告 #5（128 条作品，2026-12-22）",
+      "excerpt": "近 20 条作品 5 秒完播中位数 30.87%（多条达 45%–56%），但完整完播率中位数跌至 1.82%，均播时长仅 9.95 秒。",
+      "verification_status": "verified",
+      "fallback_action": "使用太阳鸟账号诊断页脱敏数据截图或 3D 刻度进度尺动画展示 30.8% -> 1.8% 落差"
+    },
+    {
+      "id": "EV-02",
+      "source_type": "own_experience",
+      "claim_supported": "一条 AI 粗剪命令可以自动完成降噪、去气口、字幕打轴并输出 OpenFilm 工程",
+      "origin": "DeepSeek Harness × 太阳鸟插件实测（editing_service.py & test_koubo_editing_pipeline.py）",
+      "excerpt": "sunbird_openfilm(action='rough_cut') 自动执行无损视频拷贝、高通85Hz+去爆音+RNNoise/FFT降噪+-14 LUFS、FFmpeg silencedetect 非破坏性 #t=in,out 去气口、faster-whisper VTT/SRT 打轴、1.07x 跳剪微推镜与 Vibe-Motion 动画叠层。",
+      "verification_status": "verified",
+      "fallback_action": "展示终端运行命令及生成的 film.html 结构录屏"
+    },
+    {
+      "id": "EV-03",
+      "source_type": "own_material",
+      "claim_supported": "展示原片粗剪前后对比画面",
+      "origin": "待补录 8 秒 OpenFilm Studio 预览对比录屏",
+      "excerpt": "展示去气口前后时间线片段对比与动画叠层效果",
+      "verification_status": "missing",
+      "fallback_action": "若暂无新录屏，改用 Vibe-Motion claude-typer 终端打字动画 + 1.07x 口播近景切镜兜底"
+    }
+  ]
+}

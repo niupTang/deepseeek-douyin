@@ -1,6 +1,6 @@
 {
-  "name": "DeepSeek Harness",
-  "short_name": "DSH",
+  "name": "Sunbird Agent",
+  "short_name": "Sunbird",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
